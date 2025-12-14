@@ -1,7 +1,7 @@
 """Factory pattern for calculation operations."""
 from enum import Enum
 from typing import Callable
-from src.calculator.operations import add, subtract, multiply, divide
+from src.calculator.operations import add, subtract, multiply, divide, power, modulo
 
 
 class OperationType(str, Enum):
@@ -10,6 +10,8 @@ class OperationType(str, Enum):
     SUBTRACT = "subtract"
     MULTIPLY = "multiply"
     DIVIDE = "divide"
+    POWER = "power"
+    MODULO = "modulo"
 
 
 class CalculationFactory:
@@ -20,6 +22,8 @@ class CalculationFactory:
         OperationType.SUBTRACT: subtract,
         OperationType.MULTIPLY: multiply,
         OperationType.DIVIDE: divide,
+        OperationType.POWER: power,
+        OperationType.MODULO: modulo,
     }
     
     @classmethod

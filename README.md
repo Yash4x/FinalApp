@@ -1,10 +1,32 @@
 # Calculator API with User Authentication
 
-**Module 14: BREAD Operations with Full-Stack Implementation**
+**Module 15: Additional Calculation Types - Power & Modulo Operations**
 
-A production-ready FastAPI calculator application with user authentication, JWT tokens, full BREAD operations on calculations, comprehensive front-end interface, and extensive E2E testing.
+A production-ready FastAPI calculator application with user authentication, JWT tokens, full BREAD operations on calculations, comprehensive front-end interface, extensive E2E testing, and **NEW: power (exponentiation) and modulo operations**.
 
 ## 🚀 Features
+
+### NEW: Additional Calculation Types (Module 15)
+- ✅ **Power (Exponentiation)**: Calculate a^b using the `^` operator
+  - Supports positive and negative exponents
+  - Handles decimal bases and exponents
+  - Real-world applications: compound interest, scientific calculations
+  - Example: 2^8 = 256, 1.05^2 = 1.1025
+- ✅ **Modulo**: Calculate a % b (remainder after division)
+  - Division by zero protection with validation
+  - Supports negative numbers (Python modulo behavior)
+  - Real-world applications: checking even/odd, clock arithmetic
+  - Example: 17 % 5 = 2, 42 % 2 = 0
+- ✅ **Complete Test Coverage**
+  - 24 unit/integration tests for power and modulo operations
+  - 12 E2E tests for UI interaction with new operations
+  - Edge case testing (negative numbers, decimals, zero handling)
+  - Real-world scenario validation
+- ✅ **Full UI Integration**
+  - Power and modulo options in calculation dropdowns
+  - Proper mathematical symbols (^ for power, % for modulo)
+  - Client-side validation for modulo by zero
+  - Seamless integration with existing BREAD operations
 
 ### BREAD Operations Interface (Module 14)
 - ✅ **Full-featured calculations management page** at `/calculations.html`
@@ -56,11 +78,13 @@ A production-ready FastAPI calculator application with user authentication, JWT 
 - ✅ **Add** (POST /calculations): Create new calculation with operation validation
 - ✅ **Delete** (DELETE /calculations/{id}): Remove specific calculation with authorization check
 
-### Calculator Operations (Module 11 - Factory Pattern)
-- **Addition**: Add two numbers
-- **Subtraction**: Subtract two numbers
-- **Multiplication**: Multiply two numbers
-- **Division**: Divide two numbers (with zero-division protection)
+### Calculator Operations (Module 11-15)
+- **Addition**: Add two numbers (+)
+- **Subtraction**: Subtract two numbers (-)
+- **Multiplication**: Multiply two numbers (×)
+- **Division**: Divide two numbers (÷) with zero-division protection
+- **Power** (NEW): Exponentiation (a^b) with support for fractional exponents
+- **Modulo** (NEW): Remainder after division (a % b) with zero-divisor validation
 - Factory pattern implementation with `OperationType` enum
 - Pydantic validation schemas with field validators
 

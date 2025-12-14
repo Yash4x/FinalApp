@@ -51,3 +51,36 @@ def divide(a, b):
     if b == 0:
         raise ZeroDivisionError("Cannot divide by zero")
     return a / b
+
+
+def power(a, b):
+    """
+    Raise a to the power of b.
+
+    Args:
+        a: The base
+        b: The exponent
+
+    Returns:
+        a raised to the power of b (a ** b)
+    """
+    return a ** b
+
+
+def modulo(a, b):
+    """
+    Calculate the modulus (remainder) of a divided by b.
+
+    Args:
+        a: The dividend
+        b: The divisor
+
+    Returns:
+        The remainder of a divided by b (a % b)
+
+    Raises:
+        ZeroDivisionError: If b is 0
+    """
+    if b == 0:
+        raise ZeroDivisionError("Cannot calculate modulo with zero divisor")
+    return a % b

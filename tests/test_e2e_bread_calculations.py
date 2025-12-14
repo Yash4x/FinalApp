@@ -519,3 +519,218 @@ class TestBREADWorkflow:
         
         # User 2 should see no calculations
         expect(page.locator("#calculations-list")).to_contain_text("No calculations yet")
+
+
+class TestPowerAndModuloOperations:
+    """Tests for power and modulo operations - Module 15."""
+    
+    def test_add_calculation_with_power_operation(self, authenticated_page: Page):
+        """Test adding a calculation with power (exponentiation) operation."""
+        page = authenticated_page
+        page.goto("http://localhost:8000/calculations.html")
+        page.wait_for_load_state("networkidle")
+        
+        # Fill add form with power operation: 2^8 = 256
+        page.select_option("#add-operation", "power")
+        page.fill("#add-operand1", "2")
+        page.fill("#add-operand2", "8")
+        page.click("#add-calculation-btn")
+        
+        # Wait for success message
+        page.wait_for_selector(".message.success", timeout=5000)
+        
+        # Verify calculation appears in list with correct symbol
+        expect(page.locator("#calculations-list")).to_contain_text("2 ^ 8 = 256")
+    
+    def test_add_calculation_with_modulo_operation(self, authenticated_page: Page):
+        """Test adding a calculation with modulo operation."""
+        page = authenticated_page
+        page.goto("http://localhost:8000/calculations.html")
+        page.wait_for_load_state("networkidle")
+        
+        # Fill add form with modulo operation: 17 % 5 = 2
+        page.select_option("#add-operation", "modulo")
+        page.fill("#add-operand1", "17")
+        page.fill("#add-operand2", "5")
+        page.click("#add-calculation-btn")
+        
+        # Wait for success message
+        page.wait_for_selector(".message.success", timeout=5000)
+        
+        # Verify calculation appears in list
+        expect(page.locator("#calculations-list")).to_contain_text("17 % 5 = 2")
+    
+    def test_power_with_negative_exponent(self, authenticated_page: Page):
+        """Test power operation with negative exponent."""
+        page = authenticated_page
+        page.goto("http://localhost:8000/calculations.html")
+        page.wait_for_load_state("networkidle")
+        
+        # 2^-3 = 0.125
+        page.select_option("#add-operation", "power")
+        page.fill("#add-operand1", "2")
+        page.fill("#add-operand2", "-3")
+        page.click("#add-calculation-btn")
+        
+        page.wait_for_selector(".message.success", timeout=5000)
+        expect(page.locator("#calculations-list")).to_contain_text("2 ^ -3 = 0.125")
+    
+    def test_power_with_decimal_values(self, authenticated_page: Page):
+        """Test power operation with decimal values."""
+        page = authenticated_page
+        page.goto("http://localhost:8000/calculations.html")
+        page.wait_for_load_state("networkidle")
+        
+        # 2.5^2 = 6.25
+        page.select_option("#add-operation", "power")
+        page.fill("#add-operand1", "2.5")
+        page.fill("#add-operand2", "2")
+        page.click("#add-calculation-btn")
+        
+        page.wait_for_selector(".message.success", timeout=5000)
+        expect(page.locator("#calculations-list")).to_contain_text("2.5 ^ 2 = 6.25")
+    
+    def test_modulo_by_zero_validation(self, authenticated_page: Page):
+        """Test that modulo by zero shows validation error."""
+        page = authenticated_page
+        page.goto("http://localhost:8000/calculations.html")
+        page.wait_for_load_state("networkidle")
+        
+        # Try modulo by zero: 10 % 0
+        page.select_option("#add-operation", "modulo")
+        page.fill("#add-operand1", "10")
+        page.fill("#add-operand2", "0")
+        page.click("#add-calculation-btn")
+        
+        # Should show error message
+        error_message = page.locator(".message.error")
+        expect(error_message).to_be_visible(timeout=3000)
+        expect(error_message).to_contain_text("Cannot calculate modulo with zero divisor")
+    
+    def test_modulo_with_negative_numbers(self, authenticated_page: Page):
+        """Test modulo operation with negative numbers."""
+        page = authenticated_page
+        page.goto("http://localhost:8000/calculations.html")
+        page.wait_for_load_state("networkidle")
+        
+        # -10 % 3 = 2 (Python's modulo behavior)
+        page.select_option("#add-operation", "modulo")
+        page.fill("#add-operand1", "-10")
+        page.fill("#add-operand2", "3")
+        page.click("#add-calculation-btn")
+        
+        page.wait_for_selector(".message.success", timeout=5000)
+        expect(page.locator("#calculations-list")).to_contain_text("-10 % 3 = 2")
+    
+    def test_edit_calculation_to_power(self, authenticated_page: Page):
+        """Test editing existing calculation to use power operation."""
+        page = authenticated_page
+        page.goto("http://localhost:8000/calculations.html")
+        page.wait_for_load_state("networkidle")
+        
+        # First, add a simple addition
+        page.select_option("#add-operation", "add")
+        page.fill("#add-operand1", "5")
+        page.fill("#add-operand2", "3")
+        page.click("#add-calculation-btn")
+        page.wait_for_selector(".message.success", timeout=5000)
+        
+        # Now edit it to power operation: 5^3 = 125
+        edit_btn = page.locator("button.edit-btn").first
+        edit_btn.click()
+        
+        # Wait for edit modal
+        page.wait_for_selector("#edit-modal[style*='block']", timeout=3000)
+        
+        # Change to power operation
+        page.select_option("#edit-operation", "power")
+        page.fill("#edit-operand1", "5")
+        page.fill("#edit-operand2", "3")
+        page.click("#update-calculation-btn")
+        
+        page.wait_for_selector(".message.success", timeout=5000)
+        expect(page.locator("#calculations-list")).to_contain_text("5 ^ 3 = 125")
+    
+    def test_edit_calculation_to_modulo(self, authenticated_page: Page):
+        """Test editing existing calculation to use modulo operation."""
+        page = authenticated_page
+        page.goto("http://localhost:8000/calculations.html")
+        page.wait_for_load_state("networkidle")
+        
+        # First, add a multiplication
+        page.select_option("#add-operation", "multiply")
+        page.fill("#add-operand1", "6")
+        page.fill("#add-operand2", "7")
+        page.click("#add-calculation-btn")
+        page.wait_for_selector(".message.success", timeout=5000)
+        
+        # Edit to modulo: 20 % 6 = 2
+        edit_btn = page.locator("button.edit-btn").first
+        edit_btn.click()
+        page.wait_for_selector("#edit-modal[style*='block']", timeout=3000)
+        
+        page.select_option("#edit-operation", "modulo")
+        page.fill("#edit-operand1", "20")
+        page.fill("#edit-operand2", "6")
+        page.click("#update-calculation-btn")
+        
+        page.wait_for_selector(".message.success", timeout=5000)
+        expect(page.locator("#calculations-list")).to_contain_text("20 % 6 = 2")
+    
+    def test_edit_modulo_by_zero_validation(self, authenticated_page: Page):
+        """Test that editing to modulo by zero shows validation error."""
+        page = authenticated_page
+        page.goto("http://localhost:8000/calculations.html")
+        page.wait_for_load_state("networkidle")
+        
+        # Add a calculation first
+        page.select_option("#add-operation", "add")
+        page.fill("#add-operand1", "10")
+        page.fill("#add-operand2", "5")
+        page.click("#add-calculation-btn")
+        page.wait_for_selector(".message.success", timeout=5000)
+        
+        # Try to edit to modulo by zero
+        edit_btn = page.locator("button.edit-btn").first
+        edit_btn.click()
+        page.wait_for_selector("#edit-modal[style*='block']", timeout=3000)
+        
+        page.select_option("#edit-operation", "modulo")
+        page.fill("#edit-operand1", "15")
+        page.fill("#edit-operand2", "0")
+        page.click("#update-calculation-btn")
+        
+        # Should show error message
+        error_message = page.locator(".message.error")
+        expect(error_message).to_be_visible(timeout=3000)
+        expect(error_message).to_contain_text("Cannot calculate modulo with zero divisor")
+    
+    def test_real_world_power_scenario(self, authenticated_page: Page):
+        """Test real-world power scenario: compound interest calculation."""
+        page = authenticated_page
+        page.goto("http://localhost:8000/calculations.html")
+        page.wait_for_load_state("networkidle")
+        
+        # Growth factor for 5% interest over 2 years: 1.05^2 = 1.1025
+        page.select_option("#add-operation", "power")
+        page.fill("#add-operand1", "1.05")
+        page.fill("#add-operand2", "2")
+        page.click("#add-calculation-btn")
+        
+        page.wait_for_selector(".message.success", timeout=5000)
+        expect(page.locator("#calculations-list")).to_contain_text("1.05 ^ 2 = 1.1025")
+    
+    def test_real_world_modulo_scenario(self, authenticated_page: Page):
+        """Test real-world modulo scenario: checking if number is even."""
+        page = authenticated_page
+        page.goto("http://localhost:8000/calculations.html")
+        page.wait_for_load_state("networkidle")
+        
+        # Check if 42 is even: 42 % 2 = 0 (even)
+        page.select_option("#add-operation", "modulo")
+        page.fill("#add-operand1", "42")
+        page.fill("#add-operand2", "2")
+        page.click("#add-calculation-btn")
+        
+        page.wait_for_selector(".message.success", timeout=5000)
+        expect(page.locator("#calculations-list")).to_contain_text("42 % 2 = 0")

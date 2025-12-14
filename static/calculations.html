@@ -325,6 +325,8 @@
                             <option value="subtract">Subtraction (-)</option>
                             <option value="multiply">Multiplication (×)</option>
                             <option value="divide">Division (÷)</option>
+                            <option value="power">Exponentiation (^)</option>
+                            <option value="modulo">Modulus (%)</option>
                         </select>
                     </div>
                     <button type="submit" class="btn" id="add-btn">
@@ -367,6 +369,8 @@
                         <option value="subtract">Subtraction (-)</option>
                         <option value="multiply">Multiplication (×)</option>
                         <option value="divide">Division (÷)</option>
+                        <option value="power">Exponentiation (^)</option>
+                        <option value="modulo">Modulus (%)</option>
                     </select>
                 </div>
                 <button type="submit" class="btn btn-success">Save Changes</button>
@@ -433,6 +437,11 @@
             
             if (operation === 'divide' && operand2 === 0) {
                 showMessage('Cannot divide by zero', 'error');
+                return;
+            }
+            
+            if (operation === 'modulo' && operand2 === 0) {
+                showMessage('Cannot calculate modulo with zero divisor', 'error');
                 return;
             }
             
@@ -589,6 +598,11 @@
                 return;
             }
             
+            if (operation === 'modulo' && operand2 === 0) {
+                showMessage('Cannot calculate modulo with zero divisor', 'error');
+                return;
+            }
+            
             try {
                 const response = await fetch(`${API_BASE}/calculations/${id}`, {
                     method: 'PUT',
@@ -655,7 +669,9 @@
                 'add': '+',
                 'subtract': '-',
                 'multiply': '×',
-                'divide': '÷'
+                'divide': '÷',
+                'power': '^',
+                'modulo': '%'
             };
             return symbols[operation] || operation;
         }

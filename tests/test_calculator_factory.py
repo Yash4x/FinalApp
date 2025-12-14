@@ -48,7 +48,9 @@ class TestCalculationFactory:
         assert "subtract" in operations
         assert "multiply" in operations
         assert "divide" in operations
-        assert len(operations) == 4
+        assert "power" in operations
+        assert "modulo" in operations
+        assert len(operations) == 6
 
 
 class TestOperationType:
