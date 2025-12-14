@@ -76,8 +76,10 @@ jobs:
     - name: Run end-to-end tests
       env:
         DATABASE_URL: postgresql://testuser:testpassword@localhost:5432/testdb
-        TESTING: 1
       run: |
+        # Create database tables (without TESTING flag so tables are created)
+        python -c "from src.database import engine, Base; from src.models import User; from src.calculation_model import Calculation; Base.metadata.create_all(bind=engine)"
+        
         # Start the application in the background
         PYTHONPATH=src uvicorn src.main:app --host 0.0.0.0 --port 8000 &
         APP_PID=$!
