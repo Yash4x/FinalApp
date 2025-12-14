@@ -13,11 +13,12 @@ from src.calculation_model import Calculation
 from src.schemas import UserCreate, UserRead, UserResponse
 from src.calculator_schemas import (
     CalculationRequest, CalculationResponse, CalculationHistory,
+    CalculationCreate, CalculationRead,
     Token, LoginRequest
 )
 from src.security import hash_password
 from src.auth import authenticate_user, create_access_token, get_current_user, ACCESS_TOKEN_EXPIRE_MINUTES
-from src.calculator.operations import add, subtract, multiply, divide
+from src.calculator.factory import CalculationFactory, OperationType
 
 
 def create_app():
@@ -256,6 +257,7 @@ async def calculate(
 ):
     """
     Perform a calculation (protected endpoint - requires authentication).
+    Uses factory pattern for operation execution.
     
     Args:
         calc_request: Calculation operation and operands
@@ -272,21 +274,16 @@ async def calculate(
     a = calc_request.operand1
     b = calc_request.operand2
     
-    # Perform calculation based on operation
+    # Perform calculation using factory pattern
     try:
-        if operation == "add":
-            result = add(a, b)
-        elif operation == "subtract":
-            result = subtract(a, b)
-        elif operation == "multiply":
-            result = multiply(a, b)
-        elif operation == "divide":
-            result = divide(a, b)
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail=f"Invalid operation: {operation}. Use: add, subtract, multiply, divide"
-            )
+        # Convert string operation to OperationType enum
+        operation_type = OperationType(operation)
+        result = CalculationFactory.create_calculation(operation_type, a, b)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid operation: {operation}. Use: {', '.join(CalculationFactory.get_supported_operations())}"
+        )
     except ZeroDivisionError:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
