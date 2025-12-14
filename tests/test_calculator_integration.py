@@ -188,7 +188,7 @@ class TestCalculatorEndpoints:
         """Test invalid operation."""
         response = client.post(
             "/calculator",
-            json={"operation": "modulo", "operand1": 10, "operand2": 3},
+            json={"operation": "invalid", "operand1": 10, "operand2": 3},
             headers={"Authorization": f"Bearer {auth_token}"}
         )
         assert response.status_code == 400

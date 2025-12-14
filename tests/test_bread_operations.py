@@ -110,7 +110,7 @@ class TestAddCalculation:
         """Test creating calculation with invalid operation."""
         response = client.post(
             "/calculations",
-            json={"operation": "power", "operand1": 2, "operand2": 3},
+            json={"operation": "invalid", "operand1": 2, "operand2": 3},
             headers=auth_headers
         )
         assert response.status_code == 400
@@ -325,7 +325,7 @@ class TestEditCalculation:
         # Try to update with invalid operation
         response = client.put(
             f"/calculations/{calc_id}",
-            json={"operation": "modulo", "operand1": 10, "operand2": 3},
+            json={"operation": "invalid", "operand1": 10, "operand2": 3},
             headers=auth_headers
         )
         assert response.status_code == 400
