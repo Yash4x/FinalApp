@@ -77,6 +77,18 @@ def read_root():
     return FileResponse('static/index.html')
 
 
+@app.get("/register.html")
+def read_register():
+    """Serve the registration page."""
+    return FileResponse('static/register.html')
+
+
+@app.get("/login.html")
+def read_login():
+    """Serve the login page."""
+    return FileResponse('static/login.html')
+
+
 @app.get("/health")
 def health_check():
     """Health check endpoint."""

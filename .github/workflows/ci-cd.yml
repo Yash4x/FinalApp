@@ -78,7 +78,18 @@ jobs:
         DATABASE_URL: postgresql://testuser:testpassword@localhost:5432/testdb
         TESTING: 1
       run: |
-        PYTHONPATH=src pytest tests/test_e2e_playwright.py -v --no-cov -o addopts="" || true
+        # Start the application in the background
+        PYTHONPATH=src uvicorn src.main:app --host 0.0.0.0 --port 8000 &
+        APP_PID=$!
+        
+        # Wait for application to start
+        sleep 5
+        
+        # Run E2E tests
+        PYTHONPATH=src pytest tests/test_e2e_playwright.py -v --no-cov -o addopts="" --base-url=http://localhost:8000
+        
+        # Stop the application
+        kill $APP_PID
 
     - name: Upload coverage reports to Codecov
       if: matrix.python-version == '3.11'

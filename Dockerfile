@@ -23,6 +23,11 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && \
     pip install -r requirements.txt
 
+# Install Playwright and its dependencies
+RUN pip install playwright pytest-playwright && \
+    playwright install chromium && \
+    playwright install-deps chromium
+
 # Copy application code
 COPY . .
 

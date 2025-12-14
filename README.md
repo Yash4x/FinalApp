@@ -1,10 +1,27 @@
 # Calculator API with User Authentication
 
-**Module 12: Complete BREAD Operations for Calculations**
+**Module 13: Front-End Pages & End-to-End Testing**
 
-A production-ready FastAPI calculator application with user authentication, JWT tokens, and full CRUD operations on calculations.
+A production-ready FastAPI calculator application with user authentication, JWT tokens, full CRUD operations on calculations, and comprehensive front-end pages with E2E testing.
 
 ## 🚀 Features
+
+### Front-End Pages (Module 13)
+- ✅ Registration page with client-side validation at `/register.html`
+  - Email format validation
+  - Password strength requirements (minimum 8 characters, letter + number)
+  - Password confirmation matching
+  - Real-time validation feedback
+- ✅ Login page with JWT management at `/login.html`
+  - Form validation
+  - JWT token storage in localStorage
+  - Automatic redirect on successful login
+  - Error handling for invalid credentials
+- ✅ End-to-End testing with Playwright
+  - 18 comprehensive E2E tests covering positive and negative scenarios
+  - Automated browser testing for registration and login flows
+  - Validation testing for all form fields
+  - Complete workflow testing (register → login → app access)
 
 ### User Management (Module 12)
 - ✅ User registration with email validation (POST /users)
@@ -56,8 +73,28 @@ docker-compose up --build
 # - API: http://localhost:8000
 # - Interactive docs: http://localhost:8000/docs
 # - Alternative docs: http://localhost:8000/redoc
-# - Web Interface: http://localhost:8000/app
+# - Calculator Web Interface: http://localhost:8000/app
+# - Registration Page: http://localhost:8000/register.html (Module 13)
+# - Login Page: http://localhost:8000/login.html (Module 13)
 ```
+
+### Front-End Pages (Module 13)
+
+Visit these pages in your browser:
+
+1. **Registration Page**: http://localhost:8000/register.html
+   - Create a new account with email and password
+   - Client-side validation for email format, password strength
+   - Automatic redirect to login page on success
+
+2. **Login Page**: http://localhost:8000/login.html
+   - Login with username and password
+   - JWT token automatically stored in browser
+   - Redirect to calculator app on successful login
+
+3. **Calculator App**: http://localhost:8000/app
+   - Full-featured calculator interface
+   - Requires authentication (redirects to login if not logged in)
 
 ### Manual Setup
 
@@ -334,6 +371,9 @@ pytest -v
 ### Run Specific Test Suites
 
 ```bash
+# Module 13: End-to-End Playwright tests (18 tests)
+docker-compose exec web pytest tests/test_e2e_playwright.py -v
+
 # Module 12: BREAD operations tests (25 tests)
 docker-compose exec web pytest tests/test_bread_operations.py -v
 
@@ -348,6 +388,43 @@ docker-compose exec web pytest tests/test_calculator_factory.py -v
 
 # Unit tests (16 tests)
 docker-compose exec web pytest tests/test_unit.py -v
+```
+
+### End-to-End Testing (Module 13)
+
+The application includes comprehensive E2E tests using Playwright to test the front-end pages:
+
+**Registration Page Tests** (9 tests):
+- Page loads correctly with all form elements
+- Valid registration succeeds and redirects to login
+- Short password shows error message
+- Invalid email format shows error
+- Password mismatch shows error
+- Short username shows error
+- Real-time password requirements validation
+- Duplicate username shows server error
+- Link to login page works
+
+**Login Page Tests** (8 tests):
+- Page loads correctly with form elements
+- Valid credentials login successfully and store JWT token
+- Wrong password shows error message
+- Nonexistent user shows error
+- Empty username shows validation error
+- Empty password shows validation error
+- Link to register page works
+- Already logged-in users redirect automatically
+
+**Full Workflow Test** (1 test):
+- Complete registration → login → app access flow with JWT verification
+
+To run E2E tests manually:
+```bash
+# Make sure application is running
+docker-compose up
+
+# Run E2E tests in another terminal
+docker-compose exec web pytest tests/test_e2e_playwright.py -v
 ```
 
 ### Test Coverage
@@ -403,9 +480,10 @@ The test suite includes comprehensive integration tests for:
 
 ## 📊 Test Results
 
-Total Tests: **90 tests**
+Total Tests: **108 tests**
 - ✅ 25 BREAD operation tests (Module 12)
 - ✅ 19 calculator integration tests
+- ✅ 18 end-to-end Playwright tests (Module 13)
 - ✅ 16 factory pattern unit tests (Module 11)
 - ✅ 14 user management tests
 - ✅ 11 security unit tests
@@ -433,6 +511,7 @@ All tests passing! ✨
 │       └── factory.py               # Factory pattern & OperationType enum (Module 11)
 ├── tests/
 │   ├── __init__.py
+│   ├── test_e2e_playwright.py       # End-to-end Playwright tests (Module 13) - 18 tests
 │   ├── test_bread_operations.py     # BREAD integration tests (Module 12) - 25 tests
 │   ├── test_calculator_integration.py # Calculator integration tests - 19 tests
 │   ├── test_calculator_factory.py   # Factory pattern unit tests (Module 11) - 16 tests
@@ -440,6 +519,10 @@ All tests passing! ✨
 │   ├── test_unit.py                 # Security unit tests - 11 tests
 │   └── test_operations.py           # Calculator operation tests - 5 tests
 ├── static/
+│   ├── index.html                   # Main calculator web interface
+│   ├── register.html                # User registration page (Module 13)
+│   └── login.html                   # User login page (Module 13)
+├── pytest.ini                        # Pytest configuration including Playwright
 │   └── index.html                   # Web interface
 ├── .github/
 │   └── workflows/
