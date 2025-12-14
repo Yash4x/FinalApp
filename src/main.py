@@ -65,7 +65,8 @@ def read_root_api():
         "docs": "/docs",
         "endpoints": {
             "auth": ["/users", "/login", "/me"],
-            "calculator": ["/calculator", "/calculator/history"]
+            "calculations": ["/calculations", "/calculations/{id}"],
+            "legacy": ["/calculator", "/calculator/history"]
         }
     }
 
@@ -249,14 +250,14 @@ async def read_users_me(current_user: User = Depends(get_current_user)):
 
 # ==================== Calculator Endpoints ====================
 
-@app.post("/calculator", response_model=CalculationResponse)
-async def calculate(
+@app.post("/calculations", response_model=CalculationHistory, status_code=status.HTTP_201_CREATED)
+async def create_calculation(
     calc_request: CalculationRequest,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """
-    Perform a calculation (protected endpoint - requires authentication).
+    Add: Create a new calculation (protected endpoint - requires authentication).
     Uses factory pattern for operation execution.
     
     Args:
@@ -265,7 +266,7 @@ async def calculate(
         db: Database session
         
     Returns:
-        Calculation result
+        Created calculation with ID
         
     Raises:
         HTTPException: If operation is invalid or division by zero
@@ -300,13 +301,187 @@ async def calculate(
     )
     db.add(db_calculation)
     db.commit()
+    db.refresh(db_calculation)
     
+    return CalculationHistory.model_validate(db_calculation)
+
+
+@app.get("/calculations", response_model=list[CalculationHistory])
+async def browse_calculations(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+    skip: int = 0,
+    limit: int = 100
+):
+    """
+    Browse: Get all calculations for the authenticated user with pagination.
+    
+    Args:
+        current_user: Authenticated user
+        db: Database session
+        skip: Number of records to skip
+        limit: Maximum number of records to return
+        
+    Returns:
+        List of user's calculations
+    """
+    calculations = db.query(Calculation).filter(
+        Calculation.user_id == current_user.id
+    ).order_by(Calculation.created_at.desc()).offset(skip).limit(limit).all()
+    
+    return [CalculationHistory.model_validate(calc) for calc in calculations]
+
+
+@app.get("/calculations/{calculation_id}", response_model=CalculationHistory)
+async def read_calculation(
+    calculation_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Read: Get a specific calculation by ID.
+    
+    Args:
+        calculation_id: Calculation ID
+        current_user: Authenticated user
+        db: Database session
+        
+    Returns:
+        Calculation details
+        
+    Raises:
+        HTTPException: If calculation not found or doesn't belong to user
+    """
+    calculation = db.query(Calculation).filter(
+        Calculation.id == calculation_id,
+        Calculation.user_id == current_user.id
+    ).first()
+    
+    if calculation is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Calculation not found"
+        )
+    
+    return CalculationHistory.model_validate(calculation)
+
+
+@app.put("/calculations/{calculation_id}", response_model=CalculationHistory)
+async def update_calculation(
+    calculation_id: int,
+    calc_request: CalculationRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Edit: Update a specific calculation by ID.
+    
+    Args:
+        calculation_id: Calculation ID
+        calc_request: New calculation data
+        current_user: Authenticated user
+        db: Database session
+        
+    Returns:
+        Updated calculation
+        
+    Raises:
+        HTTPException: If calculation not found, doesn't belong to user, or invalid data
+    """
+    # Find existing calculation
+    calculation = db.query(Calculation).filter(
+        Calculation.id == calculation_id,
+        Calculation.user_id == current_user.id
+    ).first()
+    
+    if calculation is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Calculation not found"
+        )
+    
+    # Perform new calculation using factory pattern
+    operation = calc_request.operation.lower()
+    a = calc_request.operand1
+    b = calc_request.operand2
+    
+    try:
+        operation_type = OperationType(operation)
+        result = CalculationFactory.create_calculation(operation_type, a, b)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid operation: {operation}. Use: {', '.join(CalculationFactory.get_supported_operations())}"
+        )
+    except ZeroDivisionError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Cannot divide by zero"
+        )
+    
+    # Update calculation
+    calculation.operation = operation
+    calculation.operand1 = a
+    calculation.operand2 = b
+    calculation.result = result
+    
+    db.commit()
+    db.refresh(calculation)
+    
+    return CalculationHistory.model_validate(calculation)
+
+
+@app.delete("/calculations/{calculation_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_calculation(
+    calculation_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Delete: Remove a specific calculation by ID.
+    
+    Args:
+        calculation_id: Calculation ID
+        current_user: Authenticated user
+        db: Database session
+        
+    Raises:
+        HTTPException: If calculation not found or doesn't belong to user
+    """
+    calculation = db.query(Calculation).filter(
+        Calculation.id == calculation_id,
+        Calculation.user_id == current_user.id
+    ).first()
+    
+    if calculation is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Calculation not found"
+        )
+    
+    db.delete(calculation)
+    db.commit()
+    return None
+
+
+# Legacy endpoints for backward compatibility
+@app.post("/calculator", response_model=CalculationResponse)
+async def calculate(
+    calc_request: CalculationRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Legacy endpoint: Perform a calculation.
+    Use POST /calculations instead.
+    """
+    calculation = await create_calculation(calc_request, current_user, db)
     return CalculationResponse(
-        operation=operation,
-        operand1=a,
-        operand2=b,
-        result=result,
-        message=f"Successfully calculated: {a} {operation} {b} = {result}"
+        operation=calculation.operation,
+        operand1=calculation.operand1,
+        operand2=calculation.operand2,
+        result=calculation.result,
+        message=f"Successfully calculated: {calculation.operand1} {calculation.operation} {calculation.operand2} = {calculation.result}"
     )
 
 
@@ -318,22 +493,10 @@ async def get_calculation_history(
     limit: int = 100
 ):
     """
-    Get calculation history for the authenticated user.
-    
-    Args:
-        current_user: Authenticated user
-        db: Database session
-        skip: Number of records to skip
-        limit: Maximum number of records to return
-        
-    Returns:
-        List of user's calculation history
+    Legacy endpoint: Get calculation history.
+    Use GET /calculations instead.
     """
-    calculations = db.query(Calculation).filter(
-        Calculation.user_id == current_user.id
-    ).order_by(Calculation.created_at.desc()).offset(skip).limit(limit).all()
-    
-    return [CalculationHistory.model_validate(calc) for calc in calculations]
+    return await browse_calculations(current_user, db, skip, limit)
 
 
 @app.delete("/calculator/history", status_code=status.HTTP_204_NO_CONTENT)
@@ -342,11 +505,8 @@ async def clear_calculation_history(
     db: Session = Depends(get_db)
 ):
     """
-    Clear all calculation history for the authenticated user.
-    
-    Args:
-        current_user: Authenticated user
-        db: Database session
+    Legacy endpoint: Clear all calculation history.
+    Delete individual calculations with DELETE /calculations/{id} instead.
     """
     db.query(Calculation).filter(Calculation.user_id == current_user.id).delete()
     db.commit()

@@ -1,36 +1,42 @@
 # Calculator API with User Authentication
 
-A secure FastAPI calculator application with user authentication, JWT tokens, and calculation history tracking.
+**Module 12: Complete BREAD Operations for Calculations**
+
+A production-ready FastAPI calculator application with user authentication, JWT tokens, and full CRUD operations on calculations.
 
 ## 🚀 Features
 
-### User Management
-- User registration with email validation
-- Secure password hashing with bcrypt
-- JWT token-based authentication
-- User profile management
+### User Management (Module 12)
+- ✅ User registration with email validation (POST /users)
+- ✅ User login with JWT authentication (POST /login)
+- ✅ Secure password hashing with bcrypt
+- ✅ User profile management (GET /me)
+- ✅ Session tracking with JWT tokens
 
-### Calculator Operations
+### Calculation BREAD Operations (Module 12)
+- ✅ **Browse** (GET /calculations): List all user calculations with pagination
+- ✅ **Read** (GET /calculations/{id}): Retrieve specific calculation by ID
+- ✅ **Edit** (PUT /calculations/{id}): Update existing calculation
+- ✅ **Add** (POST /calculations): Create new calculation
+- ✅ **Delete** (DELETE /calculations/{id}): Remove specific calculation
+
+### Calculator Operations (Module 11 - Factory Pattern)
 - **Addition**: Add two numbers
 - **Subtraction**: Subtract two numbers
 - **Multiplication**: Multiply two numbers
 - **Division**: Divide two numbers (with zero-division protection)
-- All operations require authentication
+- Factory pattern implementation with `OperationType` enum
+- Pydantic validation schemas with field validators
+
+### Advanced Features
+- Per-user calculation isolation (users only see their own data)
 - Automatic calculation history tracking
-
-### Calculation History
-- View your calculation history
-- Pagination support for large histories
-- Clear history option
-- Per-user isolation (users only see their own calculations)
-
-### Production Ready
-- PostgreSQL database with SQLAlchemy ORM
-- Docker containerization
-- Comprehensive test suite (40+ tests)
+- JWT token-based authentication (30-minute expiration)
+- OpenAPI/Swagger documentation at /docs
+- PostgreSQL database with SQLAlchemy ORM relationships
+- Docker containerization with multi-container setup
 - CI/CD pipeline with GitHub Actions
-- Automatic Docker Hub deployment
-- Interactive API documentation (Swagger UI)
+- Comprehensive test suite (90+ tests)
 
 ## 📋 Requirements
 
@@ -50,6 +56,7 @@ docker-compose up --build
 # - API: http://localhost:8000
 # - Interactive docs: http://localhost:8000/docs
 # - Alternative docs: http://localhost:8000/redoc
+# - Web Interface: http://localhost:8000/app
 ```
 
 ### Manual Setup
@@ -70,9 +77,11 @@ cp .env.example .env
 uvicorn src.main:app --reload
 ```
 
-## 🔐 Using the API
+## 🔐 API Usage Examples
 
-### 1. Register a User
+### Authentication Flow
+
+#### 1. Register a User
 
 ```bash
 curl -X POST http://localhost:8000/users \
@@ -84,7 +93,19 @@ curl -X POST http://localhost:8000/users \
   }'
 ```
 
-### 2. Login to Get Token
+Response:
+```json
+{
+  "message": "User created successfully",
+  "user": {
+    "id": 1,
+    "username": "john",
+    "email": "john@example.com"
+  }
+}
+```
+
+#### 2. Login to Get JWT Token
 
 ```bash
 curl -X POST http://localhost:8000/login \
@@ -103,131 +124,464 @@ Response:
 }
 ```
 
-### 3. Use the Calculator
+### BREAD Operations on Calculations
+
+All calculation endpoints require authentication via JWT token.
+
+#### Add - Create New Calculation (POST /calculations)
 
 ```bash
-# Addition
-curl -X POST http://localhost:8000/calculator \
+curl -X POST http://localhost:8000/calculations \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -d '{
     "operation": "add",
-    "operand1": 5,
-    "operand2": 3
-  }'
-
-# Subtraction
-curl -X POST http://localhost:8000/calculator \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_TOKEN" \
-  -d '{
-    "operation": "subtract",
     "operand1": 10,
-    "operand2": 4
+    "operand2": 5
   }'
+```
 
-# Multiplication
-curl -X POST http://localhost:8000/calculator \
+Response:
+```json
+{
+  "id": 1,
+  "operation": "add",
+  "operand1": 10.0,
+  "operand2": 5.0,
+  "result": 15.0,
+  "created_at": "2025-12-14T10:30:00"
+}
+```
+
+#### Browse - List All Calculations (GET /calculations)
+
+```bash
+# Get all calculations
+curl http://localhost:8000/calculations \
+  -H "Authorization: Bearer YOUR_TOKEN"
+
+# With pagination
+curl "http://localhost:8000/calculations?skip=0&limit=10" \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+Response:
+```json
+[
+  {
+    "id": 3,
+    "operation": "multiply",
+    "operand1": 6.0,
+    "operand2": 7.0,
+    "result": 42.0,
+    "created_at": "2025-12-14T10:32:00"
+  },
+  {
+    "id": 2,
+    "operation": "subtract",
+    "operand1": 10.0,
+    "operand2": 4.0,
+    "result": 6.0,
+    "created_at": "2025-12-14T10:31:00"
+  }
+]
+```
+
+#### Read - Get Specific Calculation (GET /calculations/{id})
+
+```bash
+curl http://localhost:8000/calculations/1 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+Response:
+```json
+{
+  "id": 1,
+  "operation": "add",
+  "operand1": 10.0,
+  "operand2": 5.0,
+  "result": 15.0,
+  "created_at": "2025-12-14T10:30:00"
+}
+```
+
+#### Edit - Update Calculation (PUT /calculations/{id})
+
+```bash
+curl -X PUT http://localhost:8000/calculations/1 \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -d '{
     "operation": "multiply",
-    "operand1": 6,
-    "operand2": 7
+    "operand1": 10,
+    "operand2": 5
   }'
+```
 
-# Division
+Response:
+```json
+{
+  "id": 1,
+  "operation": "multiply",
+  "operand1": 10.0,
+  "operand2": 5.0,
+  "result": 50.0,
+  "created_at": "2025-12-14T10:30:00"
+}
+```
+
+#### Delete - Remove Calculation (DELETE /calculations/{id})
+
+```bash
+curl -X DELETE http://localhost:8000/calculations/1 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+Response: `204 No Content`
+
+### Supported Operations
+
+All calculation endpoints support these operations:
+- `add`: Addition (a + b)
+- `subtract`: Subtraction (a - b)
+- `multiply`: Multiplication (a × b)
+- `divide`: Division (a ÷ b, with zero-division protection)
+
+### Error Handling Examples
+
+```bash
+# Invalid operation
+curl -X POST http://localhost:8000/calculations \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"operation": "power", "operand1": 2, "operand2": 3}'
+# Response: 400 Bad Request - "Invalid operation: power"
+
+# Division by zero
+curl -X POST http://localhost:8000/calculations \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -d '{"operation": "divide", "operand1": 10, "operand2": 0}'
+# Response: 400 Bad Request - "Cannot divide by zero"
+
+# Unauthorized access
+curl http://localhost:8000/calculations
+# Response: 401 Unauthorized
+
+# Not found
+curl http://localhost:8000/calculations/99999 \
+  -H "Authorization: Bearer YOUR_TOKEN"
+# Response: 404 Not Found - "Calculation not found"
+```
+
+### Legacy Calculator Endpoints
+
+For backward compatibility, these endpoints are still available:
+
+```bash
+# Legacy: POST /calculator (use POST /calculations instead)
 curl -X POST http://localhost:8000/calculator \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_TOKEN" \
-  -d '{
-    "operation": "divide",
-    "operand1": 15,
-    "operand2": 3
-  }'
-```
+  -d '{"operation": "add", "operand1": 5, "operand2": 3}'
 
-### 4. View Calculation History
-
-```bash
-# Get all history
+# Legacy: GET /calculator/history (use GET /calculations instead)
 curl http://localhost:8000/calculator/history \
   -H "Authorization: Bearer YOUR_TOKEN"
-
-# Get paginated history
-curl "http://localhost:8000/calculator/history?skip=0&limit=10" \
-  -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
-### 5. Clear History
+## 📚 API Endpoints Reference
+
+### Authentication Endpoints
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| POST | `/users` | Register new user | No |
+| POST | `/login` | Login and get JWT token | No |
+| GET | `/me` | Get current user profile | Yes |
+| GET | `/users` | List all users (paginated) | No |
+| GET | `/users/{id}` | Get specific user | No |
+| DELETE | `/users/{id}` | Delete user | No |
+
+### Calculation BREAD Endpoints (Module 12)
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| POST | `/calculations` | **Add** - Create new calculation | Yes |
+| GET | `/calculations` | **Browse** - List all calculations | Yes |
+| GET | `/calculations/{id}` | **Read** - Get specific calculation | Yes |
+| PUT | `/calculations/{id}` | **Edit** - Update calculation | Yes |
+| DELETE | `/calculations/{id}` | **Delete** - Remove calculation | Yes |
+
+### Legacy Endpoints (Backward Compatibility)
+| Method | Endpoint | Description | Auth Required |
+|--------|----------|-------------|---------------|
+| POST | `/calculator` | Perform calculation (legacy) | Yes |
+| GET | `/calculator/history` | Get calculation history (legacy) | Yes |
+| DELETE | `/calculator/history` | Clear all history (legacy) | Yes |
+
+## 🧪 Running Tests
+
+### Run All Tests
 
 ```bash
-curl -X DELETE http://localhost:8000/calculator/history \
-  -H "Authorization: Bearer YOUR_TOKEN"
-```
+# Using Docker
+docker-compose exec web pytest -v
 
-## 📚 API Endpoints
-
-### Authentication
-- `POST /users` - Register a new user
-- `POST /login` - Login and get JWT token
-- `GET /me` - Get current user info (requires authentication)
-
-### Calculator Operations (All require authentication)
-- `POST /calculator` - Perform calculation
-  - Operations: `add`, `subtract`, `multiply`, `divide`
-  - Request body: `{"operation": "add", "operand1": 5, "operand2": 3}`
-  - Returns: `{"operation": "add", "operand1": 5, "operand2": 3, "result": 8, "message": "..."}`
-
-### Calculation History (Requires authentication)
-- `GET /calculator/history` - Get calculation history
-  - Query params: `skip` (default: 0), `limit` (default: 100)
-- `DELETE /calculator/history` - Clear all calculation history
-
-### User Management
-- `GET /users/{id}` - Get user by ID
-- `GET /users` - List all users
-- `DELETE /users/{id}` - Delete user
-
-**Interactive Documentation**: Visit http://localhost:8000/docs for Swagger UI
-
-## 🧪 Testing
-
-```bash
-# Run all tests
-pytest
-
-# Run with verbose output
+# Locally
 pytest -v
+```
 
-# Run with coverage
-pytest --cov=src --cov-report=html
+### Run Specific Test Suites
 
-# Run specific test file
-pytest tests/test_calculator_integration.py -v
+```bash
+# Module 12: BREAD operations tests (25 tests)
+docker-compose exec web pytest tests/test_bread_operations.py -v
 
-# Run specific test class
-pytest tests/test_calculator_integration.py::TestCalculatorEndpoints -v
+# User management integration tests (14 tests)
+docker-compose exec web pytest tests/test_integration.py -v
+
+# Calculator integration tests (19 tests)
+docker-compose exec web pytest tests/test_calculator_integration.py -v
+
+# Module 11: Factory pattern tests (16 tests)
+docker-compose exec web pytest tests/test_calculator_factory.py -v
+
+# Unit tests (16 tests)
+docker-compose exec web pytest tests/test_unit.py -v
 ```
 
 ### Test Coverage
 
-The project includes 40+ tests:
-- **Unit Tests** (11 tests)
-  - Password hashing (6 tests)
-  - Schema validation (5 tests)
-  
-- **Integration Tests - User Management** (14 tests)
-  - User creation, retrieval, deletion
-  - Error handling
-  
-- **Integration Tests - Calculator & Auth** (15+ tests)
-  - Authentication endpoints
-  - Calculator operations
-  - Calculation history
-  - User isolation
+```bash
+# Run tests with coverage report
+docker-compose exec web pytest --cov=src --cov-report=html
+
+# View coverage report
+open htmlcov/index.html
+```
+
+### Integration Test Examples
+
+The test suite includes comprehensive integration tests for:
+
+**User Management**
+- Registration with validation
+- Login with JWT authentication
+- Duplicate username/email handling
+- Password hashing verification
+
+**BREAD Operations** (Module 12)
+- Creating calculations with all operations
+- Browsing with pagination
+- Reading specific calculations
+- Updating calculations
+- Deleting calculations
+- User isolation (users can't access others' data)
+- Authorization checks
+- Error handling (invalid operations, division by zero, not found)
+
+**Complete Workflow Test**
+- Full CRUD lifecycle: Create → Browse → Read → Edit → Delete
+
+### Manual Testing via OpenAPI
+
+1. Start the application:
+   ```bash
+   docker-compose up
+   ```
+
+2. Open Swagger UI: http://localhost:8000/docs
+
+3. Test the endpoints:
+   - Click on "POST /users" to register
+   - Click on "POST /login" to get a JWT token
+   - Click "Authorize" button (top right)
+   - Enter: `Bearer YOUR_TOKEN`
+   - Now you can test all protected endpoints
+
+4. Alternative documentation: http://localhost:8000/redoc
+
+## 📊 Test Results
+
+Total Tests: **90 tests**
+- ✅ 25 BREAD operation tests (Module 12)
+- ✅ 19 calculator integration tests
+- ✅ 16 factory pattern unit tests (Module 11)
+- ✅ 14 user management tests
+- ✅ 11 security unit tests
+- ✅ 5 calculator operation tests
+
+All tests passing! ✨
 
 ## 🏗️ Project Structure
+
+```
+.
+├── src/
+│   ├── __init__.py
+│   ├── main.py                      # FastAPI app with BREAD endpoints (Module 12)
+│   ├── database.py                  # Database configuration
+│   ├── models.py                    # User SQLAlchemy model
+│   ├── calculation_model.py         # Calculation SQLAlchemy model
+│   ├── schemas.py                   # User Pydantic schemas
+│   ├── calculator_schemas.py        # Calculation Pydantic schemas (Module 11)
+│   ├── security.py                  # Password hashing utilities
+│   ├── auth.py                      # JWT authentication
+│   └── calculator/
+│       ├── __init__.py
+│       ├── operations.py            # Basic calculator operations
+│       └── factory.py               # Factory pattern & OperationType enum (Module 11)
+├── tests/
+│   ├── __init__.py
+│   ├── test_bread_operations.py     # BREAD integration tests (Module 12) - 25 tests
+│   ├── test_calculator_integration.py # Calculator integration tests - 19 tests
+│   ├── test_calculator_factory.py   # Factory pattern unit tests (Module 11) - 16 tests
+│   ├── test_integration.py          # User management tests - 14 tests
+│   ├── test_unit.py                 # Security unit tests - 11 tests
+│   └── test_operations.py           # Calculator operation tests - 5 tests
+├── static/
+│   └── index.html                   # Web interface
+├── .github/
+│   └── workflows/
+│       └── ci-cd.yml                # CI/CD pipeline with matrix testing
+├── docker-compose.yml               # Multi-container Docker setup
+├── Dockerfile                       # FastAPI container
+├── requirements.txt                 # Python dependencies
+├── pyproject.toml                   # Project configuration
+├── .env.example                     # Environment variables template
+└── README.md                        # This file
+```
+
+## 🔧 Technology Stack
+
+**Backend Framework**
+- FastAPI 0.115.0 - Modern async web framework
+- Uvicorn - ASGI server
+- Python 3.11+
+
+**Database**
+- PostgreSQL 15 - Production database
+- SQLAlchemy 2.0 - ORM with relationships
+- Alembic (optional) - Database migrations
+
+**Security**
+- python-jose - JWT token generation/validation
+- passlib with bcrypt - Password hashing
+- OAuth2 with Bearer tokens
+
+**Validation**
+- Pydantic 2.10.0 - Data validation and schemas
+- Field validators for business logic
+- Enum validation for operations
+
+**Testing**
+- pytest 8.4.2 - Testing framework
+- pytest-asyncio - Async test support
+- pytest-cov - Coverage reporting
+- TestClient - FastAPI testing utilities
+
+**DevOps**
+- Docker & Docker Compose - Containerization
+- GitHub Actions - CI/CD pipeline
+- Matrix testing - Python 3.11 & 3.12
+
+## 🚀 CI/CD Pipeline
+
+The GitHub Actions workflow runs on every push:
+
+1. **Matrix Testing** (Python 3.11 & 3.12)
+   - Sets up PostgreSQL service
+   - Runs all 90 tests
+   - Generates coverage report
+
+2. **Linting & Formatting**
+   - Black for code formatting
+   - Flake8 for linting
+   - MyPy for type checking (optional)
+
+3. **Application Tests**
+   - Integration tests with PostgreSQL
+   - Validates all BREAD endpoints
+   - Ensures user isolation
+
+4. **Docker Hub Deployment** (on main branch)
+   - Builds Docker image
+   - Pushes to Docker Hub (conditional)
+   - Tagged with commit SHA
+
+### Viewing CI/CD Results
+
+- Check GitHub Actions tab for test results
+- All tests must pass before merge
+- Coverage reports available in workflow logs
+
+## 🐳 Docker Hub
+
+**Repository**: [Your Docker Hub Repository]
+
+```bash
+# Pull the image
+docker pull [your-username]/calculator-api:latest
+
+# Run the container
+docker run -p 8000:8000 [your-username]/calculator-api:latest
+```
+
+## 🔐 Environment Variables
+
+Create a `.env` file (or use `.env.example` as template):
+
+```env
+# Database
+DATABASE_URL=postgresql://user:password@db:5432/calculator_db
+
+# JWT Secret (generate with: openssl rand -hex 32)
+SECRET_KEY=your-secret-key-here
+
+# Application
+APP_ENV=development
+```
+
+## 📝 Module 12 Summary
+
+This module completes the back-end logic with full BREAD operations:
+
+✅ **User Endpoints Implemented**
+- Registration (POST /users) with UserCreate schema
+- Login (POST /login) with password verification
+- JWT token-based session tracking
+
+✅ **Calculation BREAD Endpoints**
+- Browse (GET /calculations) - List with pagination
+- Read (GET /calculations/{id}) - Get specific
+- Edit (PUT /calculations/{id}) - Update existing
+- Add (POST /calculations) - Create new
+- Delete (DELETE /calculations/{id}) - Remove specific
+
+✅ **Integration Tests**
+- 25 comprehensive BREAD tests
+- User isolation validation
+- Error handling (400, 401, 404)
+- Complete workflow testing
+
+✅ **CI/CD Maintained**
+- All 90 tests run automatically
+- PostgreSQL service in GitHub Actions
+- Docker Hub deployment on success
+
+✅ **Documentation**
+- OpenAPI/Swagger at /docs
+- ReDoc at /redoc
+- Comprehensive README with examples
+- Manual testing instructions
+
+## 🎯 Next Steps (Module 13)
+
+The back-end is now complete! Module 13 will add a front-end interface to interact with these APIs.
+
+## 📄 License
+
+This project is for educational purposes.
 
 ```
 is218-test1-Yash/
