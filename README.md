@@ -1,10 +1,29 @@
 # Calculator API with User Authentication
 
-**Module 13: Front-End Pages & End-to-End Testing**
+**Module 14: BREAD Operations with Full-Stack Implementation**
 
-A production-ready FastAPI calculator application with user authentication, JWT tokens, full CRUD operations on calculations, and comprehensive front-end pages with E2E testing.
+A production-ready FastAPI calculator application with user authentication, JWT tokens, full BREAD operations on calculations, comprehensive front-end interface, and extensive E2E testing.
 
 ## 🚀 Features
+
+### BREAD Operations Interface (Module 14)
+- ✅ **Full-featured calculations management page** at `/calculations.html`
+  - **Browse**: Dynamic table displaying all user calculations with timestamps
+  - **Read**: View calculation details in edit modal
+  - **Edit**: Update calculations with recalculation of results
+  - **Add**: Create new calculations with all operations (add, subtract, multiply, divide)
+  - **Delete**: Remove calculations with confirmation dialog
+- ✅ **Real-time UI updates** after every operation
+- ✅ **Client-side validation** (division by zero, numeric inputs)
+- ✅ **Comprehensive E2E testing** with Playwright
+  - 24 E2E tests for BREAD operations
+  - Positive scenarios (successful operations)
+  - Negative scenarios (error handling, validation)
+  - Multi-user isolation testing
+- ✅ **User authentication integration**
+  - JWT token-based authorization for all operations
+  - Auto-redirect on session expiration
+  - User-specific calculation isolation
 
 ### Front-End Pages (Module 13)
 - ✅ Registration page with client-side validation at `/register.html`
@@ -30,12 +49,12 @@ A production-ready FastAPI calculator application with user authentication, JWT 
 - ✅ User profile management (GET /me)
 - ✅ Session tracking with JWT tokens
 
-### Calculation BREAD Operations (Module 12)
+### Calculation BREAD Operations API (Module 12)
 - ✅ **Browse** (GET /calculations): List all user calculations with pagination
 - ✅ **Read** (GET /calculations/{id}): Retrieve specific calculation by ID
-- ✅ **Edit** (PUT /calculations/{id}): Update existing calculation
-- ✅ **Add** (POST /calculations): Create new calculation
-- ✅ **Delete** (DELETE /calculations/{id}): Remove specific calculation
+- ✅ **Edit** (PUT /calculations/{id}): Update existing calculation with recalculation
+- ✅ **Add** (POST /calculations): Create new calculation with operation validation
+- ✅ **Delete** (DELETE /calculations/{id}): Remove specific calculation with authorization check
 
 ### Calculator Operations (Module 11 - Factory Pattern)
 - **Addition**: Add two numbers
@@ -48,6 +67,9 @@ A production-ready FastAPI calculator application with user authentication, JWT 
 ### Advanced Features
 - Per-user calculation isolation (users only see their own data)
 - Automatic calculation history tracking
+- Real-time calculation result computation
+- Support for decimal and negative numbers
+- Comprehensive error handling and user feedback
 - JWT token-based authentication (30-minute expiration)
 - OpenAPI/Swagger documentation at /docs
 - PostgreSQL database with SQLAlchemy ORM relationships
@@ -76,18 +98,19 @@ docker-compose up --build
 # - Calculator Web Interface: http://localhost:8000/app
 # - Registration Page: http://localhost:8000/register.html (Module 13)
 # - Login Page: http://localhost:8000/login.html (Module 13)
+# - Calculations Manager: http://localhost:8000/calculations.html (Module 14)
 ```
 
-### Front-End Pages (Module 13)
+### Front-End Pages
 
 Visit these pages in your browser:
 
-1. **Registration Page**: http://localhost:8000/register.html
+1. **Registration Page**: http://localhost:8000/register.html (Module 13)
    - Create a new account with email and password
    - Client-side validation for email format, password strength
    - Automatic redirect to login page on success
 
-2. **Login Page**: http://localhost:8000/login.html
+2. **Login Page**: http://localhost:8000/login.html (Module 13)
    - Login with username and password
    - JWT token automatically stored in browser
    - Redirect to calculator app on successful login
@@ -95,6 +118,14 @@ Visit these pages in your browser:
 3. **Calculator App**: http://localhost:8000/app
    - Full-featured calculator interface
    - Requires authentication (redirects to login if not logged in)
+
+4. **Calculations Manager**: http://localhost:8000/calculations.html (Module 14)
+   - **Browse**: View all your calculations in a table
+   - **Add**: Create new calculations with any operation
+   - **Edit**: Update existing calculations
+   - **Delete**: Remove calculations with confirmation
+   - Real-time updates and validation
+   - Requires authentication
 
 ### Manual Setup
 
@@ -371,7 +402,10 @@ pytest -v
 ### Run Specific Test Suites
 
 ```bash
-# Module 13: End-to-End Playwright tests (18 tests)
+# Module 14: BREAD E2E tests with Playwright (24 tests)
+docker-compose exec web pytest tests/test_e2e_bread_calculations.py -v
+
+# Module 13: Authentication E2E Playwright tests (18 tests)
 docker-compose exec web pytest tests/test_e2e_playwright.py -v
 
 # Module 12: BREAD operations tests (25 tests)
@@ -390,9 +424,56 @@ docker-compose exec web pytest tests/test_calculator_factory.py -v
 docker-compose exec web pytest tests/test_unit.py -v
 ```
 
-### End-to-End Testing (Module 13)
+### End-to-End Testing
 
-The application includes comprehensive E2E tests using Playwright to test the front-end pages:
+#### Module 14: BREAD Operations E2E Tests (24 tests)
+
+Comprehensive testing of the calculations manager interface:
+
+**Browse Tests** (3 tests):
+- Calculations page loads with all elements
+- Empty state displays when no calculations exist
+- Calculations table displays correctly after adding
+
+**Add Tests** (8 tests):
+- Valid addition calculation
+- Valid subtraction calculation
+- Valid multiplication calculation
+- Valid division calculation
+- Decimal numbers handling
+- Negative numbers handling
+- Division by zero client-side validation
+- Unauthorized access redirect
+
+**Read Tests** (2 tests):
+- Opening edit modal with calculation data
+- Handling nonexistent calculations (404)
+
+**Edit Tests** (4 tests):
+- Valid calculation updates
+- Changing operation type
+- Division by zero validation
+- Modal close without saving
+
+**Delete Tests** (4 tests):
+- Confirmed deletion
+- Canceled deletion
+- Multiple deletions
+- Nonexistent calculation handling
+
+**Workflow Tests** (3 tests):
+- Complete BREAD cycle (Add → Browse → Read → Edit → Delete)
+- Unauthorized access redirection
+- Multi-user calculation isolation
+
+To run Module 14 E2E tests:
+```bash
+docker-compose exec web pytest tests/test_e2e_bread_calculations.py -v
+```
+
+#### Module 13: Authentication E2E Tests (18 tests)
+
+Testing of registration and login pages:
 
 **Registration Page Tests** (9 tests):
 - Page loads correctly with all form elements
@@ -418,7 +499,7 @@ The application includes comprehensive E2E tests using Playwright to test the fr
 **Full Workflow Test** (1 test):
 - Complete registration → login → app access flow with JWT verification
 
-To run E2E tests manually:
+To run Module 13 E2E tests:
 ```bash
 # Make sure application is running
 docker-compose up
@@ -480,7 +561,7 @@ The test suite includes comprehensive integration tests for:
 
 ## 📊 Test Results
 
-Total Tests: **108 tests**
+Total Tests: **132 tests** (24 BREAD E2E + 18 Auth E2E + 90 backend tests)
 - ✅ 25 BREAD operation tests (Module 12)
 - ✅ 19 calculator integration tests
 - ✅ 18 end-to-end Playwright tests (Module 13)

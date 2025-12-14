@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculations Manager - BREAD Operations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+        }
+        
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .calculations-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .calculations-table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .calculations-table th,
+        .calculations-table td {
+            padding: 15px;
+            text-align: left;
+        }
+        
+        .calculations-table tbody tr {
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+        
+        .calculations-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: slideIn 0.3s;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 18px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.5em;
+            color: #333;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        
+        .close-btn:hover {
+            color: #333;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Calculations Manager</h1>
+            <div class="user-info">
+                <span id="username-display">User</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div id="message-container"></div>
+            
+            <!-- Add New Calculation Section -->
+            <div class="section">
+                <h2 class="section-title">➕ Add New Calculation</h2>
+                <form id="add-calculation-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="add-operand1">First Number:</label>
+                            <input type="number" id="add-operand1" step="any" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="add-operand2">Second Number:</label>
+                            <input type="number" id="add-operand2" step="any" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="add-operation">Operation:</label>
+                        <select id="add-operation" required>
+                            <option value="add">Addition (+)</option>
+                            <option value="subtract">Subtraction (-)</option>
+                            <option value="multiply">Multiplication (×)</option>
+                            <option value="divide">Division (÷)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn" id="add-btn">
+                        <span>Add Calculation</span>
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Browse All Calculations Section -->
+            <div class="section">
+                <h2 class="section-title">📋 Browse All Calculations</h2>
+                <div id="calculations-list">
+                    <div class="no-data">Loading calculations...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">✏️ Edit Calculation</h3>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form id="edit-calculation-form">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-operand1">First Number:</label>
+                    <input type="number" id="edit-operand1" step="any" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-operand2">Second Number:</label>
+                    <input type="number" id="edit-operand2" step="any" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-operation">Operation:</label>
+                    <select id="edit-operation" required>
+                        <option value="add">Addition (+)</option>
+                        <option value="subtract">Subtraction (-)</option>
+                        <option value="multiply">Multiplication (×)</option>
+                        <option value="divide">Division (÷)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success">Save Changes</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        
+        // Check authentication on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            const username = localStorage.getItem('username');
+            
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            if (username) {
+                document.getElementById('username-display').textContent = `Welcome, ${username}!`;
+            }
+            
+            loadCalculations();
+        });
+        
+        // Display message
+        function showMessage(text, type = 'info') {
+            const container = document.getElementById('message-container');
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+            message.textContent = text;
+            container.innerHTML = '';
+            container.appendChild(message);
+            
+            setTimeout(() => {
+                message.remove();
+            }, 5000);
+        }
+        
+        // Get auth headers
+        function getAuthHeaders() {
+            const token = localStorage.getItem('token');
+            return {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+            };
+        }
+        
+        // ADD - Create new calculation
+        document.getElementById('add-calculation-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const operand1 = parseFloat(document.getElementById('add-operand1').value);
+            const operand2 = parseFloat(document.getElementById('add-operand2').value);
+            const operation = document.getElementById('add-operation').value;
+            
+            // Client-side validation
+            if (isNaN(operand1) || isNaN(operand2)) {
+                showMessage('Please enter valid numbers', 'error');
+                return;
+            }
+            
+            if (operation === 'divide' && operand2 === 0) {
+                showMessage('Cannot divide by zero', 'error');
+                return;
+            }
+            
+            const addBtn = document.getElementById('add-btn');
+            addBtn.disabled = true;
+            addBtn.innerHTML = '<span class="loading"></span> Adding...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/calculations`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({
+                        operand1: operand1,
+                        operand2: operand2,
+                        operation: operation
+                    })
+                });
+                
+                if (response.status === 401) {
+                    showMessage('Session expired. Please login again.', 'error');
+                    setTimeout(() => window.location.href = '/login.html', 2000);
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage(`Calculation added: ${operand1} ${getOperationSymbol(operation)} ${operand2} = ${data.result}`, 'success');
+                    document.getElementById('add-calculation-form').reset();
+                    loadCalculations();
+                } else {
+                    showMessage(data.detail || 'Failed to add calculation', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error. Please try again.', 'error');
+            } finally {
+                addBtn.disabled = false;
+                addBtn.innerHTML = '<span>Add Calculation</span>';
+            }
+        });
+        
+        // BROWSE - Load all calculations
+        async function loadCalculations() {
+            const listDiv = document.getElementById('calculations-list');
+            listDiv.innerHTML = '<div class="no-data"><span class="loading"></span> Loading...</div>';
+            
+            try {
+                const response = await fetch(`${API_BASE}/calculations`, {
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.status === 401) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                const calculations = await response.json();
+                
+                if (calculations.length === 0) {
+                    listDiv.innerHTML = '<div class="no-data">No calculations yet. Add your first calculation above!</div>';
+                    return;
+                }
+                
+                const table = `
+                    <table class="calculations-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Operation</th>
+                                <th>Expression</th>
+                                <th>Result</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${calculations.map(calc => `
+                                <tr id="calc-row-${calc.id}">
+                                    <td>${calc.id}</td>
+                                    <td>${calc.operation.toUpperCase()}</td>
+                                    <td>${calc.operand1} ${getOperationSymbol(calc.operation)} ${calc.operand2}</td>
+                                    <td><strong>${calc.result}</strong></td>
+                                    <td>${new Date(calc.created_at).toLocaleString()}</td>
+                                    <td>
+                                        <div class="action-buttons">
+                                            <button class="btn btn-small btn-success" onclick="openEditModal(${calc.id})">Edit</button>
+                                            <button class="btn btn-small btn-danger" onclick="deleteCalculation(${calc.id})">Delete</button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+                
+                listDiv.innerHTML = table;
+            } catch (error) {
+                listDiv.innerHTML = '<div class="no-data">Error loading calculations. Please refresh the page.</div>';
+            }
+        }
+        
+        // READ - Get single calculation and open edit modal
+        async function openEditModal(id) {
+            try {
+                const response = await fetch(`${API_BASE}/calculations/${id}`, {
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.status === 401) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                if (response.status === 404) {
+                    showMessage('Calculation not found', 'error');
+                    return;
+                }
+                
+                const calc = await response.json();
+                
+                document.getElementById('edit-id').value = calc.id;
+                document.getElementById('edit-operand1').value = calc.operand1;
+                document.getElementById('edit-operand2').value = calc.operand2;
+                document.getElementById('edit-operation').value = calc.operation;
+                
+                document.getElementById('edit-modal').classList.add('active');
+            } catch (error) {
+                showMessage('Error loading calculation details', 'error');
+            }
+        }
+        
+        function closeEditModal() {
+            document.getElementById('edit-modal').classList.remove('active');
+            document.getElementById('edit-calculation-form').reset();
+        }
+        
+        // EDIT - Update calculation
+        document.getElementById('edit-calculation-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('edit-id').value;
+            const operand1 = parseFloat(document.getElementById('edit-operand1').value);
+            const operand2 = parseFloat(document.getElementById('edit-operand2').value);
+            const operation = document.getElementById('edit-operation').value;
+            
+            // Client-side validation
+            if (isNaN(operand1) || isNaN(operand2)) {
+                showMessage('Please enter valid numbers', 'error');
+                return;
+            }
+            
+            if (operation === 'divide' && operand2 === 0) {
+                showMessage('Cannot divide by zero', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/calculations/${id}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({
+                        operand1: operand1,
+                        operand2: operand2,
+                        operation: operation
+                    })
+                });
+                
+                if (response.status === 401) {
+                    showMessage('Session expired. Please login again.', 'error');
+                    setTimeout(() => window.location.href = '/login.html', 2000);
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showMessage(`Calculation updated: ${operand1} ${getOperationSymbol(operation)} ${operand2} = ${data.result}`, 'success');
+                    closeEditModal();
+                    loadCalculations();
+                } else {
+                    showMessage(data.detail || 'Failed to update calculation', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error. Please try again.', 'error');
+            }
+        });
+        
+        // DELETE - Remove calculation
+        async function deleteCalculation(id) {
+            if (!confirm('Are you sure you want to delete this calculation?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/calculations/${id}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.status === 401) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                if (response.ok || response.status === 204) {
+                    showMessage('Calculation deleted successfully', 'success');
+                    loadCalculations();
+                } else {
+                    const data = await response.json();
+                    showMessage(data.detail || 'Failed to delete calculation', 'error');
+                }
+            } catch (error) {
+                showMessage('Network error. Please try again.', 'error');
+            }
+        }
+        
+        // Helper function to get operation symbol
+        function getOperationSymbol(operation) {
+            const symbols = {
+                'add': '+',
+                'subtract': '-',
+                'multiply': '×',
+                'divide': '÷'
+            };
+            return symbols[operation] || operation;
+        }
+        
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('username');
+            window.location.href = '/login.html';
+        }
+    </script>
+</body>
+</html>

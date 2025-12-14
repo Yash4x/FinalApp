@@ -89,6 +89,12 @@ def read_login():
     return FileResponse('static/login.html')
 
 
+@app.get("/calculations.html")
+def read_calculations():
+    """Serve the calculations management page."""
+    return FileResponse('static/calculations.html')
+
+
 @app.get("/health")
 def health_check():
     """Health check endpoint."""
